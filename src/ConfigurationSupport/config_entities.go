@@ -10,7 +10,8 @@ const (
 // ConfigSettingsCore : JSON representation of the config file.
 type ConfigSettingsCore struct {
 	ApplicationName string `json:"ApplicationName"`
-	AccessPort      string `json:"Port"`
+	ListeningPort   string `json:"Port"`
+	LogLevel        int    `json:"LogLevel"`
 }
 
 type LogLevel int32

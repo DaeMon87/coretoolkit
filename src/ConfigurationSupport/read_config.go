@@ -44,19 +44,19 @@ func InitialRead(caller, override string) error {
 	executableFileName = executableFileName + ".json"
 
 	//If no enviromental vairables are set then look in executable root for config file
-	viper.SetDefault(RootConfigLocation, ".")
-	viper.SetDefault(EnvironmentConfigLocation, ".")
+	viper.SetDefault(RootConfigLocation, "./config")
+	viper.SetDefault(EnvironmentConfigLocation, "./config")
 
 	err := viper.BindEnv(EnvironmentConfigLocation)
 	err = viper.BindEnv(RootConfigLocation)
 
-	configLocation := os.Getenv(EnvironmentConfigLocation)
+	configLocation := viper.GetString(EnvironmentConfigLocation)
 	viper.SetConfigFile(filepath.Join(configLocation, EnvironmentConfigFile))
 	if err = viper.ReadInConfig(); err != nil {
 		return errors.New("Could not find environmental config file: " + err.Error())
 	}
 
-	viper.SetConfigFile(filepath.Join(os.Getenv(RootConfigLocation), executableFileName))
+	viper.SetConfigFile(filepath.Join(viper.GetString(RootConfigLocation), executableFileName))
 	if err = viper.MergeInConfig(); err != nil {
 		return errors.New("Could not find service-specific config file: " + err.Error())
 	}
