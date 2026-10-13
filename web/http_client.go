@@ -1,4 +1,4 @@
-package clients
+package web
 
 import (
 	"net/http"

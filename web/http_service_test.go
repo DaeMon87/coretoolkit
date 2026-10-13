@@ -1,15 +1,16 @@
-package services
+package web
 
 import (
-	"github.com/DaeMon87/coretoolkit/test"
 	"testing"
+
+	"github.com/DaeMon87/coretoolkit/internal/mocks"
 )
 
 func TestDoGet_whereRequestAndHeadersAreNil_shouldReturnError(t *testing.T) {
 
 	expectedError := "unable to send request"
 
-	service := NewHttpService(&test.MockHTTPClient{}, &test.MockLogger{})
+	service := NewHTTPService(&mocks.MockHTTPClient{}, &mocks.MockLogger{})
 
 	_, err := service.DoGet("")
 	if err == nil || err.Error() != expectedError {
@@ -22,7 +23,7 @@ func TestDoGet_whereARequestIsSentToAValidEndpoint_shouldReturnSuccessfulRespons
 
 	expectedResponse := "{'Test':'Host-Success'}"
 
-	service := NewHttpService(&test.MockHTTPClient{}, &test.MockLogger{})
+	service := NewHTTPService(&mocks.MockHTTPClient{}, &mocks.MockLogger{})
 
 	//var headers = map[string]string{"Content-Type": "application/json", "X-Request-Id": message.Status.TransactionId}
 
@@ -37,9 +38,9 @@ func TestDoGet_whereARequestIsSentToAValidEndpoint_shouldReturnSuccessfulRespons
 
 func TestDoGet_whereARequestIsSentToAnInValidEndpoint_shouldReturnSuccessfulResponse(t *testing.T) {
 
-	expectedResponse := "bad http response"
+	expectedResponse := "bad web response"
 
-	service := NewHttpService(&test.MockHTTPClient{}, &test.MockLogger{})
+	service := NewHTTPService(&mocks.MockHTTPClient{}, &mocks.MockLogger{})
 
 	//var headers = map[string]string{"Content-Type": "application/json", "X-Request-Id": message.Status.TransactionId}
 

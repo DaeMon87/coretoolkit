@@ -33,14 +33,6 @@ func StringPtr(str string) *string {
 	return &str
 }
 
-func ConvertAmount(initAmount string) (float64, error) {
-	amount, err := strconv.Atoi(initAmount)
-	if err != nil {
-		return 0, err
-	}
-	return float64(amount) / 100, nil
-}
-
 func ReplaceQuotes(value string) string {
 	return strings.Replace(value, "\"", "", -1)
 }

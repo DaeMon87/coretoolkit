@@ -12,11 +12,11 @@ import (
 )
 
 type Logger interface {
-	Error(message string, args ...interface{})
-	Warn(message string, args ...interface{})
-	Info(message string, args ...interface{})
-	Debug(message string, args ...interface{})
-	Trace(message string, args ...interface{})
+	Error(message string, args ...any)
+	Warn(message string, args ...any)
+	Info(message string, args ...any)
+	Debug(message string, args ...any)
+	Trace(message string, args ...any)
 }
 
 var LogLevel = map[string]int8{
@@ -37,36 +37,11 @@ const (
 	logInfoFormat = "%s [%s] [%s] %s\n"
 )
 
-func Trace(traceId string, message string, args interface{}) {
-	logIt(TRACE, traceId, message, args)
-}
-
-func Debug(traceId string, message string, args interface{}) {
-	logIt(DEBUG, traceId, message, args)
-}
-
-func Info(traceId string, message string, args interface{}) {
-	logIt(INFO, traceId, message, args)
-}
-
-func Warn(traceId string, message string, args interface{}) {
-	logIt(WARN, traceId, message, args)
-}
-
-func Error(traceId string, message string, args interface{}) {
-	logIt(ERROR, traceId, message, args)
-}
-
-func logItf(level string, requestID string, format string, a ...interface{}) {
-	msg := fmt.Sprintf(format, a[:len(a)-1]...)
-	logIt(level, requestID, msg, a[len(a)-1])
-}
-
-func logIt(level string, requestID string, message string, args ...interface{}) {
+func logIt(level string, requestID string, message string, args ...any) {
 	src := src()
 	now := now()
 
-	var argList = make([]interface{}, 0)
+	var argList = make([]any, 0)
 
 	argList = append(argList, message)
 	if args != nil && len(args) > 0 {
@@ -95,7 +70,7 @@ func writerForLevel(level string) io.Writer {
 }
 
 func src() string {
-	// Determine caller func
+	// StdLogger.Info/Debug/... -> log -> logIt -> src
 	pc, _, lineno, ok := runtime.Caller(4)
 	src := ""
 	if ok {
@@ -110,7 +85,7 @@ func now() string {
 	return time.Now().Format("2006-01-02 15:04:05")
 }
 
-func jsonIt(a interface{}) string {
+func jsonIt(a any) string {
 	dataType := indirectType(reflect.TypeOf(a))
 	switch dataType.Kind() {
 	case reflect.String, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64, reflect.Bool,
@@ -130,5 +105,5 @@ func indirectType(reflectType reflect.Type) reflect.Type {
 }
 
 func isPtrType(t reflect.Type) bool {
-	return t.Kind() == reflect.Ptr
+	return t.Kind() == reflect.Pointer
 }

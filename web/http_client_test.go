@@ -1,4 +1,6 @@
-package clients
+//go:build integration
+
+package web
 
 import (
 	"io"
@@ -10,7 +12,7 @@ func TestNewHTTPClient_whereTimeoutIsProvided_shouldSuccessfullyReturnNewInstanc
 
 	client := NewHTTPClient(1)
 	if client == nil {
-		t.Errorf("estNewHTTPClient failed - expected new isntance of http-client but got [%s]", client)
+		t.Errorf("TestNewHTTPClient failed - expected new isntance of web-client but got [%s]", client)
 	}
 }
 
@@ -20,7 +22,7 @@ func TestNewHTTPClient_whereTimeoutIsProvided_shouldSuccessfullyReturnNewInstanc
 
 	req, err := http.NewRequest(http.MethodGet, "https://www.google.com/", nil)
 	if err != nil {
-		t.Errorf("NewRequest failed - expected new isntance of http.Request but got [%v]", req)
+		t.Errorf("NewRequest failed - expected new isntance of web.Request but got [%v]", req)
 	}
 
 	resp, err := client.Do(req)

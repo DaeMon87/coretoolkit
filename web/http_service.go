@@ -1,35 +1,35 @@
-package services
+package web
 
 import (
 	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/DaeMon87/coretoolkit/src/clients"
-	"github.com/DaeMon87/coretoolkit/src/logger"
 	"io"
 	"net/http"
 	"net/http/httputil"
+
+	"github.com/DaeMon87/coretoolkit/logger"
 )
 
-type HttpService interface {
-	DoPost(url string, headers *map[string]string, request interface{}) ([]byte, error)
+type HTTPService interface {
+	DoPost(url string, headers *map[string]string, request any) ([]byte, error)
 	DoGet(url string) ([]byte, error)
 }
 
-type HttpServiceImpl struct {
-	client clients.HTTPClient
+type httpServiceImpl struct {
+	client HTTPClient
 	logger logger.Logger
 }
 
-func NewHttpService(client clients.HTTPClient, logger logger.Logger) HttpService {
-	return &HttpServiceImpl{
+func NewHTTPService(client HTTPClient, logger logger.Logger) HTTPService {
+	return &httpServiceImpl{
 		client: client,
 		logger: logger,
 	}
 }
 
-func (hs *HttpServiceImpl) dumpReq(request *http.Request) string {
+func (hs *httpServiceImpl) dumpReq(request *http.Request) string {
 	if request != nil {
 		dump, err := httputil.DumpRequest(request, true)
 		if err == nil {
@@ -39,7 +39,7 @@ func (hs *HttpServiceImpl) dumpReq(request *http.Request) string {
 	return ""
 }
 
-func (hs *HttpServiceImpl) dumpResp(response *http.Response) string {
+func (hs *httpServiceImpl) dumpResp(response *http.Response) string {
 	if response != nil {
 		dump, err := httputil.DumpResponse(response, true)
 		if err == nil {
@@ -49,14 +49,14 @@ func (hs *HttpServiceImpl) dumpResp(response *http.Response) string {
 	return ""
 }
 
-func (hs *HttpServiceImpl) closeReadStream(body io.ReadCloser) {
+func (hs *httpServiceImpl) closeReadStream(body io.ReadCloser) {
 	err := body.Close()
 	if err != nil {
 		hs.logger.Warn("Failed to close read stream: ", err.Error())
 	}
 }
 
-func (hs *HttpServiceImpl) DoPost(url string, headers *map[string]string, request interface{}) ([]byte, error) {
+func (hs *httpServiceImpl) DoPost(url string, headers *map[string]string, request any) ([]byte, error) {
 
 	reqBody, err := json.Marshal(request)
 	if err != nil {
@@ -66,7 +66,7 @@ func (hs *HttpServiceImpl) DoPost(url string, headers *map[string]string, reques
 
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewBuffer(reqBody))
 	if err != nil {
-		hs.logger.Error("Failed to create http request: ", err.Error())
+		hs.logger.Error("Failed to create web request: ", err.Error())
 		return nil, err
 	}
 
@@ -94,19 +94,19 @@ func (hs *HttpServiceImpl) DoPost(url string, headers *map[string]string, reques
 		}
 	}
 
-	if resp.StatusCode != 200 {
+	if resp.StatusCode/100 != 2 {
 		hs.logger.Error(fmt.Sprintf("Non 200 response: %d - %s: ", resp.StatusCode, body))
-		return nil, errors.New("bad http response")
+		return nil, errors.New("bad web response")
 	}
 
 	return body, nil
 }
 
-func (hs *HttpServiceImpl) DoGet(url string) ([]byte, error) {
+func (hs *httpServiceImpl) DoGet(url string) ([]byte, error) {
 
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
-		hs.logger.Error("Failed to create http request: ", err.Error())
+		hs.logger.Error("Failed to create web request: ", err.Error())
 		return nil, err
 	}
 
@@ -131,7 +131,7 @@ func (hs *HttpServiceImpl) DoGet(url string) ([]byte, error) {
 
 	if resp.StatusCode != 200 {
 		hs.logger.Error(fmt.Sprintf("Non 200 response: %d - %s: ", resp.StatusCode, body))
-		return nil, errors.New("bad http response")
+		return nil, errors.New("bad web response")
 	}
 
 	return body, nil
