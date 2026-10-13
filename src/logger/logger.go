@@ -3,7 +3,8 @@ package logger
 import (
 	"encoding/json"
 	"fmt"
-	"log"
+	"io"
+	"os"
 	"reflect"
 	"runtime"
 	"strings"
@@ -74,10 +75,22 @@ func logIt(level string, requestID string, message string, args ...interface{}) 
 
 	var msg = fmt.Sprint(argList...)
 
+	// Write directly so we keep a single timestamp (stdlib log adds its own)
+	// and Info/Debug/Trace stay on stdout instead of looking like errors on stderr.
+	out := writerForLevel(level)
 	if level == INFO {
-		log.Printf(logInfoFormat, now, level, requestID, msg)
+		fmt.Fprintf(out, logInfoFormat, now, level, requestID, msg)
 	} else {
-		log.Printf(logFormat, now, level, requestID, src, msg)
+		fmt.Fprintf(out, logFormat, now, level, requestID, src, msg)
+	}
+}
+
+func writerForLevel(level string) io.Writer {
+	switch level {
+	case WARN, ERROR:
+		return os.Stderr
+	default:
+		return os.Stdout
 	}
 }
 
