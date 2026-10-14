@@ -3,7 +3,7 @@ package mocks
 import (
 	"bytes"
 	"errors"
-	"io/ioutil"
+	"io"
 	"net/http"
 )
 
@@ -17,14 +17,14 @@ func (mc *MockHTTPClient) Do(req *http.Request) (*http.Response, error) {
 		if req.Header != nil && req.Header.Get("Content-Type") == "application/test" {
 			return &http.Response{
 				StatusCode: 200,
-				Body:       ioutil.NopCloser(bytes.NewReader([]byte("{'Test':'Header-Success'}"))),
+				Body:       io.NopCloser(bytes.NewReader([]byte("{'Test':'Header-Success'}"))),
 			}, nil
 		}
 
 		if req.Host == "successful-host.com" {
 			return &http.Response{
 				StatusCode: 200,
-				Body:       ioutil.NopCloser(bytes.NewReader([]byte("{'Test':'Host-Success'}"))),
+				Body:       io.NopCloser(bytes.NewReader([]byte("{'Test':'Host-Success'}"))),
 			}, nil
 		}
 

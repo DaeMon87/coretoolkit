@@ -44,7 +44,7 @@ func logIt(level string, requestID string, message string, args ...any) {
 	var argList = make([]any, 0)
 
 	argList = append(argList, message)
-	if args != nil && len(args) > 0 {
+	if len(args) > 0 {
 		argList = append(argList, jsonIt(args[0]))
 	}
 
